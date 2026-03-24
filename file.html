@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 194T - Income Tax Circular</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS v4 -->
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- ICONS (Lucide Recreation) ---
+        const Scale = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+        );
+        const FileText = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></svg>
+        );
+        const Calendar = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        );
+        const Percent = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+        );
+        const Calculator = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="14"/><line x1="8" x2="8" y1="14" y2="14"/><line x1="12" x2="12" y1="14" y2="14"/><line x1="16" x2="16" y1="18" y2="18"/><line x1="8" x2="8" y1="18" y2="18"/><line x1="12" x2="12" y1="18" y2="18"/></svg>
+        );
+        const IndianRupee = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M6 3h12"/><path d="M6 8h12"/><path d="M6 13l8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667-6 6.667-10 0-10"/></svg>
+        );
+        const TrendingDown = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+        );
+        const AlertCircle = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+        );
+        const CheckCircle2 = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        );
+        const RefreshCw = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        );
+
+        // --- UI COMPONENTS (Shadcn-like) ---
+        const Card = ({ children, className }) => (
+            <div className={`rounded-xl border bg-white text-slate-950 shadow-sm ${className || ''}`}>{children}</div>
+        );
+        const CardHeader = ({ children, className }) => (
+            <div className={`flex flex-col space-y-1.5 p-6 ${className || ''}`}>{children}</div>
+        );
+        const CardTitle = ({ children, className }) => (
+            <h3 className={`text-2xl font-semibold leading-none tracking-tight ${className || ''}`}>{children}</h3>
+        );
+        const CardDescription = ({ children, className }) => (
+            <p className={`text-sm text-slate-500 ${className || ''}`}>{children}</p>
+        );
+        const CardContent = ({ children, className }) => (
+            <div className={`p-6 pt-0 ${className || ''}`}>{children}</div>
+        );
+
+        const Input = ({ className, ...props }) => (
+            <input 
+                className={`flex h-10 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className || ''}`} 
+                {...props} 
+            />
+        );
+
+        const Label = ({ children, className, htmlFor }) => (
+            <label htmlFor={htmlFor} className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 ${className || ''}`}>{children}</label>
+        );
+
+        const Button = ({ children, className, variant = "default", ...props }) => {
+            const baseStyles = "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
+            const variants = {
+                default: "bg-slate-900 text-slate-50 hover:bg-slate-900/90",
+                outline: "border border-slate-200 bg-white hover:bg-slate-100 hover:text-slate-900",
+            };
+            return (
+                <button className={`${baseStyles} ${variants[variant]} ${className || ''}`} {...props}>
+                    {children}
+                </button>
+            );
+        };
+
+        // --- MAIN COMPONENT ---
+        function Circular() {
+            const [payments, setPayments] = useState({
+                salary: 0,
+                remuneration: 0,
+                commission: 0,
+                bonus: 0,
+                interest: 0,
+            });
+
+            const [totalAmount, setTotalAmount] = useState(0);
+            const [tdsAmount, setTdsAmount] = useState(0);
+            const [netPayment, setNetPayment] = useState(0);
+            const [isExempt, setIsExempt] = useState(false);
+
+            const TDS_RATE = 0.10; 
+            const THRESHOLD = 20000; 
+            const EFFECTIVE_DATE = "1st April, 2025";
+
+            useEffect(() => {
+                const total = Object.values(payments).reduce((sum, val) => sum + val, 0);
+                setTotalAmount(total);
+
+                if (total <= THRESHOLD) {
+                    setTdsAmount(0);
+                    setIsExempt(true);
+                } else {
+                    const tds = total * TDS_RATE;
+                    setTdsAmount(tds);
+                    setIsExempt(false);
+                }
+
+                setNetPayment(total - tdsAmount);
+            }, [payments, tdsAmount]);
+
+            const handleInputChange = (field, value) => {
+                const numValue = value === "" ? 0 : parseFloat(value);
+                setPayments((prev) => ({
+                    ...prev,
+                    [field]: isNaN(numValue) ? 0 : numValue,
+                }));
+            };
+
+            const handleReset = () => {
+                setPayments({
+                    salary: 0,
+                    remuneration: 0,
+                    commission: 0,
+                    bonus: 0,
+                    interest: 0,
+                });
+            };
+
+            const formatCurrency = (amount) => {
+                return new Intl.NumberFormat("en-IN", {
+                    style: "currency",
+                    currency: "INR",
+                    maximumFractionDigits: 0,
+                }).format(amount);
+            };
+
+            const paymentFields = [
+                { key: "salary", label: "Salary", description: "Salary paid to a working partner" },
+                { key: "remuneration", label: "Remuneration", description: "Any remuneration or commission payable" },
+                { key: "commission", label: "Commission", description: "Commission on sales or turnover" },
+                { key: "bonus", label: "Bonus", description: "Bonus or any other perquisite" },
+                { key: "interest", label: "Interest", description: "Interest on capital or any loan" },
+            ];
+
+            return (
+                <div className="space-y-8 pb-12">
+                    {/* Header */}
+                    <div className="bg-slate-900 text-white p-8 rounded-xl shadow-lg border border-slate-700">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div className="flex items-center gap-4">
+                                <div className="bg-white/10 p-3 rounded-lg">
+                                    <Scale className="w-8 h-8 text-blue-300" />
+                                </div>
+                                <div>
+                                    <h2 className="text-3xl font-serif font-bold tracking-wide">Circular Reference</h2>
+                                    <p className="text-slate-300 mt-1 font-medium">Section 194T - Income Tax Act, 1961</p>
+                                </div>
+                            </div>
+                            <div className="text-right">
+                                <p className="text-sm text-slate-400">Reference</p>
+                                <p className="font-mono text-blue-300">Finance Act 2024</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid lg:grid-cols-12 gap-8">
+                        {/* LEFT COLUMN: Content */}
+                        <div className="lg:col-span-7 space-y-6">
+                            <Card className="border-slate-200 shadow-sm">
+                                <CardHeader className="border-b border-slate-100 bg-slate-50/50">
+                                    <CardTitle className="text-xl font-serif text-slate-800 flex items-center gap-2">
+                                        <FileText className="w-5 h-5 text-blue-600" />
+                                        1. Introduction
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent className="pt-6 space-y-4 text-slate-700 leading-relaxed">
+                                    <p>
+                                        Section 194T has been inserted by the <strong>Finance Act, 2024</strong> provide for deduction of tax at source on any sum paid to a partner of a firm by way of salary, bonus, commission, remuneration or interest.
+                                    </p>
+                                    <p>
+                                        This section aims to widen the tax base and bring transparency to the income distribution among partners, ensuring that the firm deducts tax before disbursing these payments.
+                                    </p>
+                                </CardContent>
+                            </Card>
+
+                            <Card className="border-slate-200 shadow-sm">
+                                <CardHeader className="border-b border-slate-100 bg-slate-50/50">
+                                    <CardTitle className="text-xl font-serif text-slate-800 flex items-center gap-2">
+                                        <Calendar className="w-5 h-5 text-blue-600" />
+                                        2. Applicability & Effective Date
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent className="pt-6 space-y-4 text-slate-700">
+                                    <div className="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg">
+                                        <p className="font-semibold text-blue-900">Effective Date: {EFFECTIVE_DATE}</p>
+                                        <p className="text-sm text-blue-700 mt-1">Applicable to payments made on or after 1st April, 2025.</p>
+                                    </div>
+                                    <ul className="space-y-3 mt-4">
+                                        <li className="flex gap-3">
+                                            <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                                            <span><strong>Applicable to:</strong> Any firm (including LLP) making payments to its partners.</span>
+                                        </li>
+                                        <li className="flex gap-3">
+                                            <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                                            <span><strong>Scope:</strong> Salary, Bonus, Commission, Remuneration, or Interest.</span>
+                                        </li>
+                                    </ul>
+                                </CardContent>
+                            </Card>
+
+                            <Card className="border-slate-200 shadow-sm">
+                                <CardHeader className="border-b border-slate-100 bg-slate-50/50">
+                                    <CardTitle className="text-xl font-serif text-slate-800 flex items-center gap-2">
+                                        <Percent className="w-5 h-5 text-blue-600" />
+                                        3. Rate of TDS & Threshold
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent className="pt-6 space-y-4 text-slate-700">
+                                    <div className="grid sm:grid-cols-2 gap-4">
+                                        <div className="p-4 border border-slate-200 rounded-lg bg-white">
+                                            <p className="text-sm text-slate-500 mb-1">Rate of Deduction</p>
+                                            <p className="text-2xl font-bold text-slate-900">10%</p>
+                                        </div>
+                                        <div className="p-4 border border-slate-200 rounded-lg bg-white">
+                                            <p className="text-sm text-slate-500 mb-1">Threshold Limit</p>
+                                            <p className="text-2xl font-bold text-slate-900">₹20,000</p>
+                                        </div>
+                                    </div>
+                                    <p className="text-sm text-slate-600 italic mt-2">
+                                        *No TDS is required to be deducted if the amount or aggregate of amounts paid/credited to a partner during the financial year does not exceed ₹20,000.
+                                    </p>
+                                </CardContent>
+                            </Card>
+
+                            <Card className="border-slate-200 shadow-sm">
+                                <CardHeader className="border-b border-slate-100 bg-slate-50/50">
+                                    <CardTitle className="text-xl font-serif text-slate-800 flex items-center gap-2">
+                                        <AlertCircle className="w-5 h-5 text-blue-600" />
+                                        4. Important Provisions
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent className="pt-6 space-y-4 text-slate-700">
+                                    <div className="space-y-4">
+                                        <div>
+                                            <h4 className="font-semibold text-slate-900 mb-1">Time of Deduction</h4>
+                                            <p className="text-sm">
+                                                Tax shall be deducted at the time of credit of such sum to the account of the partner or at the time of payment thereof in cash or by issue of a cheque or draft or by any other mode, whichever is earlier.
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <h4 className="font-semibold text-slate-900 mb-1">No Deduction of Expenditure</h4>
+                                            <p className="text-sm">
+                                                Any amount paid to a partner on which tax is deducted under this section shall not be deductible as business expenditure under any other provision of the Act.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </div>
+
+                        {/* RIGHT COLUMN: Calculator */}
+                        <div className="lg:col-span-5">
+                            <div className="sticky top-8 space-y-6">
+                                <Card className="border-blue-200 shadow-lg bg-white">
+                                    <CardHeader className="bg-blue-50/50 border-b border-blue-100">
+                                        <CardTitle className="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                                            <Calculator className="w-5 h-5 text-blue-600" />
+                                            TDS Computation Tool
+                                        </CardTitle>
+                                        <CardDescription>
+                                            Enter payment details to calculate TDS liability u/s 194T
+                                        </CardDescription>
+                                    </CardHeader>
+                                    <CardContent className="pt-6 space-y-5">
+                                        
+                                        {/* Input Fields */}
+                                        <div className="space-y-4">
+                                            <Label className="text-sm font-semibold text-slate-700 uppercase tracking-wider">
+                                                Payment Breakdown
+                                            </Label>
+                                            
+                                            {paymentFields.map((field) => (
+                                                <div key={field.key} className="space-y-1.5">
+                                                    <div className="flex items-center justify-between">
+                                                        <Label htmlFor={field.key} className="text-sm font-medium text-slate-700">
+                                                            {field.label}
+                                                        </Label>
+                                                    </div>
+                                                    <div className="relative group">
+                                                        <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
+                                                        <Input
+                                                            id={field.key}
+                                                            type="number"
+                                                            placeholder="0"
+                                                            className="pl-9 h-10 border-slate-300 focus:border-blue-500 focus:ring-blue-500/20"
+                                                            value={payments[field.key] || ""}
+                                                            onChange={(e) => handleInputChange(field.key, e.target.value)}
+                                                            min="0"
+                                                            step="1"
+                                                        />
+                                                    </div>
+                                                    <p className="text-[11px] text-slate-500 leading-tight h-3">{field.description}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        {/* Action Buttons */}
+                                        <div className="pt-2 flex gap-2">
+                                            <Button 
+                                                onClick={handleReset} 
+                                                variant="outline" 
+                                                size="sm" 
+                                                className="flex-1 text-slate-600 hover:text-slate-900"
+                                            >
+                                                <RefreshCw className="w-3.5 h-3.5 mr-2" />
+                                                Reset
+                                            </Button>
+                                        </div>
+
+                                        {/* Divider */}
+                                        <div className="border-t border-slate-100 my-4"></div>
+
+                                        {/* Results */}
+                                        <div className="space-y-3">
+                                            <div className="flex justify-between items-center text-sm">
+                                                <span className="text-slate-600">Total Payment</span>
+                                                <span className="font-semibold text-slate-900">{formatCurrency(totalAmount)}</span>
+                                            </div>
+                                            
+                                            <div className="flex justify-between items-center text-sm">
+                                                <span className="text-slate-600">Threshold Limit</span>
+                                                <span className="font-semibold text-slate-900">{formatCurrency(THRESHOLD)}</span>
+                                            </div>
+
+                                            {/* TDS Result Box */}
+                                            <div className={`p-4 rounded-lg border ${isExempt ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+                                                <div className="flex items-center justify-between mb-1">
+                                                    <span className="text-sm font-medium text-slate-700">TDS Deductible (10%)</span>
+                                                    {isExempt ? (
+                                                        <CheckCircle2 className="w-4 h-4 text-green-600" />
+                                                    ) : (
+                                                        <TrendingDown className="w-4 h-4 text-red-600" />
+                                                    )}
+                                                </div>
+                                                <p className={`text-2xl font-bold ${isExempt ? 'text-green-700' : 'text-red-700'}`}>
+                                                    {formatCurrency(tdsAmount)}
+                                                </p>
+                                                <p className="text-xs mt-1 text-slate-600">
+                                                    {isExempt 
+                                                        ? "Below threshold limit. No TDS required." 
+                                                        : "Applicable on total amount."}
+                                                </p>
+                                            </div>
+
+                                            {/* Net Payment */}
+                                            <div className="bg-slate-900 text-white p-4 rounded-lg">
+                                                <p className="text-xs text-slate-400 mb-1">Net Payment to Partner</p>
+                                                <p className="text-xl font-bold tracking-tight">{formatCurrency(netPayment)}</p>
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+
+                                {/* Quick Reference Card */}
+                                <Card className="bg-slate-50 border-slate-200">
+                                    <CardContent className="pt-4">
+                                        <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Quick Reference</h4>
+                                        <div className="space-y-2 text-sm">
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-600">Section</span>
+                                                <span className="font-medium text-slate-900">194T</span>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-600">Nature of Payment</span>
+                                                <span className="font-medium text-slate-900">To Partner</span>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-600">PAN Required</span>
+                                                <span className="font-medium text-slate-900">Yes</span>
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // --- APP ROOT ---
+        function App() {
+            return (
+                <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
+                    <div className="max-w-7xl mx-auto">
+                        <Circular />
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
